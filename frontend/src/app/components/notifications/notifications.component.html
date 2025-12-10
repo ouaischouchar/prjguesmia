@@ -1,0 +1,32 @@
+<div class="notifications">
+  <header>
+    <div>
+      <p class="kicker">Notifications</p>
+      <h1>Vos alertes</h1>
+      <p class="muted">Inscriptions, rappels et messages de la plateforme.</p>
+    </div>
+    <div class="controls">
+      <label class="toggle">
+        <input type="checkbox" [checked]="unreadOnly" (change)="unreadOnly = !unreadOnly; load()">
+        <span>Non lues uniquement</span>
+      </label>
+      <button class="ghost" routerLink="/events">Retour aux événements</button>
+    </div>
+  </header>
+
+  <div class="alert" *ngIf="error">{{ error }}</div>
+  <div class="loading" *ngIf="loading">Chargement...</div>
+
+  <div class="list" *ngIf="!loading">
+    <p class="muted" *ngIf="!notifications.length">Aucune notification.</p>
+    <article class="card" *ngFor="let n of notifications">
+      <div>
+        <p class="title">{{ n.title }}</p>
+        <p class="message">{{ n.message }}</p>
+        <p class="date">{{ n.createdAt | date:'short' }}</p>
+      </div>
+      <button *ngIf="!n.readFlag" (click)="markRead(n.id)">Marquer comme lu</button>
+      <span class="badge" *ngIf="n.readFlag">Lu</span>
+    </article>
+  </div>
+</div>

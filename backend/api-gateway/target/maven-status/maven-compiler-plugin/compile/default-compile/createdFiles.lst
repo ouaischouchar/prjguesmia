@@ -1,0 +1,3 @@
+com\eevent\gateway\config\SecurityConfig.class
+com\eevent\gateway\config\CorsConfig.class
+com\eevent\gateway\ApiGatewayApplication.class

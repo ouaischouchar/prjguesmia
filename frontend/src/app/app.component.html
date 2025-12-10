@@ -1,0 +1,26 @@
+<div class="app-shell">
+  <nav class="topbar">
+    <a class="brand" routerLink="/events">EEvent</a>
+    <div class="nav-links">
+      <a routerLink="/events" routerLinkActive="active">Événements</a>
+      <a routerLink="/dashboard" routerLinkActive="active" *ngIf="auth.isOrganizer()">Dashboard</a>
+      <a routerLink="/notifications" routerLinkActive="active" *ngIf="auth.isAuthenticated()">Notifications</a>
+    </div>
+    <div class="nav-actions">
+      <span class="user" *ngIf="auth.session">
+        {{ auth.session.email }} · {{ auth.session.role === 'ROLE_ORGANIZER' ? 'Organisateur' : 'Participant' }}
+      </span>
+      <ng-container *ngIf="!auth.isAuthenticated(); else connected">
+        <button routerLink="/login" class="ghost">Connexion</button>
+        <button routerLink="/register">Créer un compte</button>
+      </ng-container>
+      <ng-template #connected>
+        <button class="ghost" (click)="logout()">Déconnexion</button>
+      </ng-template>
+    </div>
+  </nav>
+
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

@@ -1,0 +1,112 @@
+<div class="dashboard">
+  <header class="top">
+    <div>
+      <p class="kicker">Organisateur</p>
+      <h1>Vos Evenements</h1>
+      <p class="muted">Creez, modifiez et suivez vos inscriptions en direct.</p>
+    </div>
+    <a routerLink="/events" class="ghost">Retour au catalogue</a>
+  </header>
+
+  <section class="stats" *ngIf="stats">
+    <div class="stat-card">
+      <p>Total</p>
+      <strong>{{ stats.totalEvents }}</strong>
+    </div>
+    <div class="stat-card">
+      <p>A venir</p>
+      <strong>{{ stats.upcomingEvents }}</strong>
+    </div>
+    <div class="stat-card">
+      <p>Passes</p>
+      <strong>{{ stats.pastEvents }}</strong>
+    </div>
+    <div class="stat-card">
+      <p>Participants</p>
+      <strong>{{ stats.totalParticipants }}</strong>
+    </div>
+  </section>
+
+  <section class="form-card">
+    <div class="form-header">
+      <h3>{{ editingId ? 'Modifier un evenement' : 'Creer un evenement' }}</h3>
+      <button class="ghost" *ngIf="editingId" (click)="resetForm()">Annuler l edition</button>
+    </div>
+    <p class="helper">Champs obligatoires : Titre, Description, Debut, Fin. Les autres sont optionnels.</p>
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label>
+        Titre
+        <input type="text" formControlName="title" required>
+        <span class="field-error" *ngIf="form.controls.title.invalid && form.controls.title.touched">Titre requis</span>
+      </label>
+      <label>
+        Description
+        <textarea rows="3" formControlName="description" required></textarea>
+        <span class="field-error" *ngIf="form.controls.description.invalid && form.controls.description.touched">Description requise</span>
+      </label>
+      <label>
+        Type
+        <input type="text" formControlName="type" placeholder="Conference, atelier...">
+      </label>
+      <label>
+        Lieu
+        <input type="text" formControlName="location">
+      </label>
+      <div class="row">
+        <label>
+          Debut
+          <input type="datetime-local" formControlName="startDate" required>
+          <span class="field-error" *ngIf="form.controls.startDate.invalid && form.controls.startDate.touched">Date de debut requise</span>
+        </label>
+        <label>
+          Fin
+          <input type="datetime-local" formControlName="endDate" required>
+          <span class="field-error" *ngIf="form.controls.endDate.invalid && form.controls.endDate.touched">Date de fin requise</span>
+        </label>
+      </div>
+      <div class="row">
+        <label>
+          Capacite max
+          <input type="number" min="1" formControlName="maxParticipants">
+        </label>
+        <label>
+          Image (URL)
+          <input type="url" formControlName="imageUrl">
+        </label>
+        <label>
+          Document (URL)
+          <input type="url" formControlName="documentUrl">
+        </label>
+      </div>
+      <button type="submit">{{ editingId ? 'Mettre a jour' : 'Publier' }}</button>
+    </form>
+    <div class="alert success" *ngIf="success">{{ success }}</div>
+    <div class="alert error" *ngIf="error">{{ error }}</div>
+  </section>
+
+  <section class="list">
+    <h3>Vos Evenements</h3>
+    <p class="muted" *ngIf="!events.length && !loading">Creez votre premier evenement pour commencer.</p>
+    <div class="event-grid">
+      <article class="card" *ngFor="let event of events">
+        <header>
+          <div>
+            <p class="badge">{{ event.type || 'Evenement' }}</p>
+            <h4>{{ event.title }}</h4>
+            <p class="muted">{{ event.location || 'Lieu a venir' }}</p>
+          </div>
+          <div class="date">
+            <span *ngIf="event.startDate">{{ event.startDate | date:'short' }}</span>
+          </div>
+        </header>
+        <p class="desc">{{ event.description }}</p>
+        <p class="muted">Participants : {{ event.currentParticipants || 0 }}{{ event.maxParticipants ? ' / ' + event.maxParticipants : '' }}</p>
+        <div class="actions">
+          <button class="ghost" (click)="edit(event)">Modifier</button>
+          <button class="ghost" [routerLink]="['/events', event.id]">Voir</button>
+          <button (click)="delete(event.id)">Supprimer</button>
+        </div>
+      </article>
+    </div>
+  </section>
+</div>

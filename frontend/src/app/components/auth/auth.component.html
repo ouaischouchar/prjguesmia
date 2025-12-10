@@ -1,0 +1,47 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <h1>{{ mode === 'login' ? 'Connexion' : 'Creer un compte' }}</h1>
+    <p class="subtitle">
+      {{ mode === 'login' ? 'Accedez a vos evenements et notifications' : 'Rejoignez la plateforme en tant que participant ou organisateur' }}
+    </p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" [class.loading]="loading" novalidate>
+      <div class="field" *ngIf="mode === 'register'">
+        <label for="fullName">Nom complet</label>
+        <input id="fullName" type="text" formControlName="fullName" placeholder="Ex: Alex Dupont">
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" required formControlName="email" placeholder="vous@email.com">
+        <span class="error" *ngIf="form.controls.email.invalid && form.controls.email.touched">Email valide requis</span>
+      </div>
+
+      <div class="field">
+        <label for="password">Mot de passe</label>
+        <input id="password" type="password" required minlength="6" formControlName="password" placeholder="Minimum 6 caracteres">
+        <span class="error" *ngIf="form.controls.password.invalid && form.controls.password.touched">6 caracteres minimum</span>
+      </div>
+
+      <div class="field" *ngIf="mode === 'register'">
+        <label for="role">Profil</label>
+        <select id="role" formControlName="role">
+          <option value="ROLE_PARTICIPANT">Participant</option>
+          <option value="ROLE_ORGANIZER">Organisateur</option>
+        </select>
+      </div>
+
+      <button type="submit" [disabled]="loading">
+        {{ loading ? 'Chargement...' : (mode === 'login' ? 'Se connecter' : 'Creer le compte') }}
+      </button>
+
+      <div class="success" *ngIf="success">{{ success }}</div>
+      <div class="error" *ngIf="error">{{ error }}</div>
+    </form>
+
+    <p class="switch">
+      {{ mode === 'login' ? 'Pas de compte ?' : 'Deja inscrit ?' }}
+      <a (click)="switchMode()">{{ mode === 'login' ? 'Creer un compte' : 'Se connecter' }}</a>
+    </p>
+  </div>
+</div>

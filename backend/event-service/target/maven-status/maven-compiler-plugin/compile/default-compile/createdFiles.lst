@@ -1,0 +1,17 @@
+com\eevent\event\repository\EventRepository.class
+com\eevent\event\client\NotificationClient.class
+com\eevent\event\dto\DashboardStats.class
+com\eevent\event\security\JwtAuthFilter.class
+com\eevent\event\dto\EventResponse.class
+com\eevent\event\EventServiceApplication.class
+com\eevent\event\config\SecurityConfig.class
+com\eevent\event\dto\NotificationRequest.class
+com\eevent\event\model\Registration.class
+com\eevent\event\config\ClientConfig.class
+com\eevent\event\controller\EventController.class
+com\eevent\event\model\Event.class
+com\eevent\event\security\JwtService.class
+com\eevent\event\service\EventService.class
+com\eevent\event\dto\EventRequest.class
+com\eevent\event\repository\RegistrationRepository.class
+com\eevent\event\security\UserPrincipal.class

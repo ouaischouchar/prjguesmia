@@ -1,0 +1,10 @@
+C:\Users\ouais\event-management\backend\notification-service\src\main\java\com\eevent\notification\security\JwtService.java
+C:\Users\ouais\event-management\backend\notification-service\src\main\java\com\eevent\notification\controller\NotificationController.java
+C:\Users\ouais\event-management\backend\notification-service\src\main\java\com\eevent\notification\dto\NotificationRequest.java
+C:\Users\ouais\event-management\backend\notification-service\src\main\java\com\eevent\notification\security\UserPrincipal.java
+C:\Users\ouais\event-management\backend\notification-service\src\main\java\com\eevent\notification\repository\NotificationRepository.java
+C:\Users\ouais\event-management\backend\notification-service\src\main\java\com\eevent\notification\NotificationServiceApplication.java
+C:\Users\ouais\event-management\backend\notification-service\src\main\java\com\eevent\notification\security\JwtAuthFilter.java
+C:\Users\ouais\event-management\backend\notification-service\src\main\java\com\eevent\notification\service\NotificationService.java
+C:\Users\ouais\event-management\backend\notification-service\src\main\java\com\eevent\notification\config\SecurityConfig.java
+C:\Users\ouais\event-management\backend\notification-service\src\main\java\com\eevent\notification\model\Notification.java

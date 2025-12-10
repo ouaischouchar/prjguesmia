@@ -1,0 +1,40 @@
+<div class="detail-page" *ngIf="event">
+  <header class="header">
+    <div>
+      <p class="kicker">{{ event.type || 'Événement' }}</p>
+      <h1>{{ event.title }}</h1>
+      <p class="muted">{{ event.location || 'Lieu à venir' }}</p>
+    </div>
+    <div class="dates">
+      <span *ngIf="event.startDate">Début : {{ event.startDate | date:'fullDate' }} à {{ event.startDate | date:'HH:mm' }}</span>
+      <span *ngIf="event.endDate">Fin : {{ event.endDate | date:'fullDate' }} à {{ event.endDate | date:'HH:mm' }}</span>
+      <span>Participants : {{ event.currentParticipants || 0 }}{{ event.maxParticipants ? ' / ' + event.maxParticipants : '' }}</span>
+    </div>
+  </header>
+
+  <section class="body">
+    <p>{{ event.description }}</p>
+    <div class="actions">
+      <button (click)="register()" *ngIf="!isOrganizer()">S'inscrire</button>
+      <button class="ghost" (click)="cancel()" *ngIf="!isOrganizer()">Annuler</button>
+    </div>
+    <div class="alerts">
+      <div class="success" *ngIf="message">{{ message }}</div>
+      <div class="error" *ngIf="error">{{ error }}</div>
+    </div>
+  </section>
+
+  <section class="participants" *ngIf="isOrganizer()">
+    <h3>Participants</h3>
+    <p *ngIf="!participants.length" class="muted">Aucun participant pour l'instant.</p>
+    <ul>
+      <li *ngFor="let p of participants">
+        <span>#{{ p.userId }}</span>
+        <span>{{ p.registeredAt | date:'short' }}</span>
+      </li>
+    </ul>
+  </section>
+</div>
+
+<div class="loading" *ngIf="loading">Chargement...</div>
+<div class="error" *ngIf="!loading && !event && error">{{ error }}</div>
