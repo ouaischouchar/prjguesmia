@@ -1,12 +1,14 @@
 C:\Users\ouais\event-management\backend\user-service\src\main\java\com\eevent\user\controller\AuthController.java
 C:\Users\ouais\event-management\backend\user-service\src\main\java\com\eevent\user\model\User.java
+C:\Users\ouais\event-management\backend\user-service\src\main\java\com\eevent\user\dto\UserResponse.java
+C:\Users\ouais\event-management\backend\user-service\src\main\java\com\eevent\user\security\SecurityConfig.java
+C:\Users\ouais\event-management\backend\user-service\src\main\java\com\eevent\user\repository\UserRepository.java
+C:\Users\ouais\event-management\backend\user-service\src\main\java\com\eevent\user\security\JwtAuthFilter.java
 C:\Users\ouais\event-management\backend\user-service\src\main\java\com\eevent\user\UserServiceApplication.java
 C:\Users\ouais\event-management\backend\user-service\src\main\java\com\eevent\user\dto\RegisterRequest.java
 C:\Users\ouais\event-management\backend\user-service\src\main\java\com\eevent\user\security\JwtService.java
 C:\Users\ouais\event-management\backend\user-service\src\main\java\com\eevent\user\security\CustomUserDetailsService.java
-C:\Users\ouais\event-management\backend\user-service\src\main\java\com\eevent\user\security\SecurityConfig.java
+C:\Users\ouais\event-management\backend\user-service\src\main\java\com\eevent\user\controller\UserController.java
 C:\Users\ouais\event-management\backend\user-service\src\main\java\com\eevent\user\dto\LoginRequest.java
 C:\Users\ouais\event-management\backend\user-service\src\main\java\com\eevent\user\dto\AuthResponse.java
-C:\Users\ouais\event-management\backend\user-service\src\main\java\com\eevent\user\repository\UserRepository.java
-C:\Users\ouais\event-management\backend\user-service\src\main\java\com\eevent\user\security\JwtAuthFilter.java
 C:\Users\ouais\event-management\backend\user-service\src\main\java\com\eevent\user\service\AuthService.java

@@ -20,10 +20,7 @@ export class EventListComponent implements OnInit {
   error = '';
 
   filters = this.fb.group({
-    keyword: [''],
-    location: [''],
-    dateFrom: [''],
-    dateTo: ['']
+    keyword: ['']
   });
 
   constructor(
@@ -39,13 +36,29 @@ export class EventListComponent implements OnInit {
 
   loadEvents(): void {
     this.loading = true;
-    this.api.searchEvents(this.filters.value).subscribe({
+    this.error = '';
+    const raw = this.filters.getRawValue();
+    const keyword = this.cleanText(raw.keyword);
+    const request$ = this.isOrganizer()
+      ? this.api.getOrganizerEvents()
+      : this.api.searchEvents({ keyword });
+
+    request$.subscribe({
       next: (events) => {
-        this.events = events;
+        let list = events;
+        if (this.isOrganizer() && keyword) {
+          const lower = keyword.toLowerCase();
+          list = events.filter(e =>
+            (e.title && e.title.toLowerCase().includes(lower)) ||
+            (e.description && e.description.toLowerCase().includes(lower)) ||
+            (e.location && e.location.toLowerCase().includes(lower))
+          );
+        }
+        this.events = list;
         this.loading = false;
       },
       error: (err) => {
-        this.error = err?.error?.message || 'Impossible de récupérer les événements';
+        this.error = err?.error?.message || 'Impossible de recuperer les evenements';
         this.loading = false;
       }
     });
@@ -65,7 +78,7 @@ export class EventListComponent implements OnInit {
     this.message = '';
     this.api.register(eventId).subscribe({
       next: () => {
-        this.message = 'Inscription confirmée';
+        this.message = 'Inscription confirmee';
       },
       error: (err) => {
         this.error = err?.error?.message || 'Inscription impossible';
@@ -78,12 +91,18 @@ export class EventListComponent implements OnInit {
     this.message = '';
     this.api.cancel(eventId).subscribe({
       next: () => {
-        this.message = 'Inscription annulée';
+        this.message = 'Inscription annulee';
       },
       error: (err) => {
-        this.error = err?.error?.message || 'Impossible d’annuler';
+        this.error = err?.error?.message || 'Impossible dannuler';
       }
     });
+  }
+
+  private cleanText(value: string | null | undefined): string | undefined {
+    if (value == null) return undefined;
+    const trimmed = value.trim();
+    return trimmed ? trimmed : undefined;
   }
 
   isOrganizer(): boolean {

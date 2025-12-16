@@ -18,12 +18,14 @@ export class EventDetailComponent implements OnInit {
   loading = true;
   message = '';
   error = '';
+  submitting = false;
+  participantActionId: number | null = null;
 
   constructor(
     private route: ActivatedRoute,
     private api: ApiService,
     private auth: AuthService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -55,26 +57,80 @@ export class EventDetailComponent implements OnInit {
   }
 
   register(): void {
-    if (!this.event) { return; }
+    if (!this.event || this.submitting) { return; }
+    this.submitting = true;
     this.message = '';
     this.error = '';
     this.api.register(this.event.id).subscribe({
-      next: () => this.message = 'Inscription confirmée',
-      error: (err) => this.error = err?.error?.message || 'Inscription impossible'
+      next: () => {
+        this.message = 'Inscription confirmée';
+        this.submitting = false;
+      },
+      error: (err) => {
+        this.error = err?.error?.message || 'Inscription impossible';
+        this.submitting = false;
+      }
     });
   }
 
   cancel(): void {
-    if (!this.event) { return; }
+    if (!this.event || this.submitting) { return; }
+    this.submitting = true;
     this.message = '';
     this.error = '';
     this.api.cancel(this.event.id).subscribe({
-      next: () => this.message = 'Inscription annulée',
-      error: (err) => this.error = err?.error?.message || 'Impossible d’annuler'
+      next: () => {
+        this.message = 'Inscription annulée';
+        this.submitting = false;
+      },
+      error: (err) => {
+        this.error = err?.error?.message || 'Impossible d’annuler';
+        this.submitting = false;
+      }
     });
   }
 
   isOrganizer(): boolean {
     return this.auth.isOrganizer();
+  }
+
+  isParticipantBusy(participant: Registration): boolean {
+    return this.participantActionId === participant.id;
+  }
+
+  acceptParticipant(participant: Registration): void {
+    if (!this.event || !participant?.id) { return; }
+    this.message = '';
+    this.error = '';
+    this.participantActionId = participant.id;
+    this.api.acceptParticipant(this.event.id, participant.id).subscribe({
+      next: () => {
+        this.message = (participant.fullName || 'Participant') + ' accepte';
+        this.participantActionId = null;
+        this.loadParticipants(this.event!.id);
+      },
+      error: (err) => {
+        this.error = err?.error?.message || 'Action impossible';
+        this.participantActionId = null;
+      }
+    });
+  }
+
+  removeParticipant(participant: Registration): void {
+    if (!this.event || !participant?.id) { return; }
+    this.message = '';
+    this.error = '';
+    this.participantActionId = participant.id;
+    this.api.removeParticipant(this.event.id, participant.id).subscribe({
+      next: () => {
+        this.message = (participant.fullName || 'Participant') + ' supprime';
+        this.participantActionId = null;
+        this.loadParticipants(this.event!.id);
+      },
+      error: (err) => {
+        this.error = err?.error?.message || 'Action impossible';
+        this.participantActionId = null;
+      }
+    });
   }
 }

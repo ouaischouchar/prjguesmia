@@ -103,6 +103,7 @@ public class Event {
         this.documentUrl = documentUrl;
     }
 
+
     public Long getOrganizerId() {
         return organizerId;
     }

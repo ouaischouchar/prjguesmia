@@ -12,11 +12,15 @@
     </div>
   </header>
 
+  <div class="cover" *ngIf="event.imageUrl">
+    <img [src]="event.imageUrl" [alt]="event.title">
+  </div>
+
   <section class="body">
     <p>{{ event.description }}</p>
     <div class="actions">
-      <button (click)="register()" *ngIf="!isOrganizer()">S'inscrire</button>
-      <button class="ghost" (click)="cancel()" *ngIf="!isOrganizer()">Annuler</button>
+      <button (click)="register()" *ngIf="!isOrganizer()" [disabled]="submitting">S'inscrire</button>
+      <button class="ghost" (click)="cancel()" *ngIf="!isOrganizer()" [disabled]="submitting">Annuler</button>
     </div>
     <div class="alerts">
       <div class="success" *ngIf="message">{{ message }}</div>
@@ -27,10 +31,23 @@
   <section class="participants" *ngIf="isOrganizer()">
     <h3>Participants</h3>
     <p *ngIf="!participants.length" class="muted">Aucun participant pour l'instant.</p>
-    <ul>
+    <ul *ngIf="participants.length">
       <li *ngFor="let p of participants">
-        <span>#{{ p.userId }}</span>
-        <span>{{ p.registeredAt | date:'short' }}</span>
+        <div class="participant-meta">
+          <strong>{{ p.fullName || ('Participant #' + p.userId) }}</strong>
+          <span class="muted">Inscrit le {{ p.registeredAt | date:'short' }}</span>
+          <span class="status" [ngClass]="p.status === 'ACCEPTED' ? 'accepted' : 'pending'">
+            {{ p.status === 'ACCEPTED' ? 'Accepte' : 'En attente' }}
+          </span>
+        </div>
+        <div class="participant-actions">
+          <button class="small" (click)="acceptParticipant(p)" *ngIf="p.status !== 'ACCEPTED'" [disabled]="isParticipantBusy(p)">
+            Accepter
+          </button>
+          <button class="small danger" (click)="removeParticipant(p)" [disabled]="isParticipantBusy(p)">
+            Supprimer
+          </button>
+        </div>
       </li>
     </ul>
   </section>

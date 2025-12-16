@@ -8,13 +8,11 @@ import { DashboardStats, EventItem, EventPayload, NotificationItem, Registration
 export class ApiService {
   constructor(private http: HttpClient) {}
 
-  searchEvents(filters: { keyword?: string; location?: string; dateFrom?: string; dateTo?: string }): Observable<EventItem[]> {
+  searchEvents(filters: { keyword?: string }): Observable<EventItem[]> {
     let params = new HttpParams();
-    Object.entries(filters).forEach(([key, value]) => {
-      if (value) {
-        params = params.set(key, value);
-      }
-    });
+    if (filters.keyword) {
+      params = params.set('keyword', filters.keyword);
+    }
     return this.http.get<EventItem[]>(`${API_BASE_URL}/api/events`, { params });
   }
 
@@ -52,6 +50,14 @@ export class ApiService {
 
   getParticipants(eventId: number): Observable<Registration[]> {
     return this.http.get<Registration[]>(`${API_BASE_URL}/api/events/${eventId}/participants`);
+  }
+
+  acceptParticipant(eventId: number, registrationId: number): Observable<void> {
+    return this.http.post<void>(`${API_BASE_URL}/api/events/${eventId}/participants/${registrationId}/accept`, {});
+  }
+
+  removeParticipant(eventId: number, registrationId: number): Observable<void> {
+    return this.http.delete<void>(`${API_BASE_URL}/api/events/${eventId}/participants/${registrationId}`);
   }
 
   getNotifications(userId: number, unreadOnly = false): Observable<NotificationItem[]> {

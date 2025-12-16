@@ -3,7 +3,8 @@ import { Component, OnInit } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { ApiService } from '../../core/api.service';
-import { DashboardStats, EventItem } from '../../core/models';
+import { AuthService } from '../../core/auth.service';
+import { DashboardStats, EventItem, Registration } from '../../core/models';
 
 @Component({
   selector: 'app-organizer-dashboard',
@@ -15,6 +16,7 @@ import { DashboardStats, EventItem } from '../../core/models';
 export class OrganizerDashboardComponent implements OnInit {
   stats?: DashboardStats;
   events: EventItem[] = [];
+  participantsByEvent: Record<number, Registration[]> = {};
   loading = true;
   error = '';
   success = '';
@@ -32,7 +34,11 @@ export class OrganizerDashboardComponent implements OnInit {
     documentUrl: ['']
   });
 
-  constructor(private fb: NonNullableFormBuilder, private api: ApiService) {}
+  constructor(
+    private fb: NonNullableFormBuilder,
+    private api: ApiService,
+    public auth: AuthService
+  ) {}
 
   ngOnInit(): void {
     this.refresh();
@@ -50,6 +56,7 @@ export class OrganizerDashboardComponent implements OnInit {
       next: (events) => {
         this.events = events;
         this.loading = false;
+        this.loadParticipantSnapshots();
       },
       error: (err) => {
         this.error = err?.error?.message || 'Impossible de charger vos evenements';
@@ -94,6 +101,10 @@ export class OrganizerDashboardComponent implements OnInit {
   }
 
   edit(event: EventItem): void {
+    if (!this.isOwner(event)) {
+      this.error = 'Vous ne pouvez modifier que vos evenements';
+      return;
+    }
     this.editingId = event.id;
     this.form.patchValue({
       title: event.title,
@@ -112,6 +123,11 @@ export class OrganizerDashboardComponent implements OnInit {
   delete(eventId: number): void {
     this.error = '';
     this.success = '';
+    const target = this.events.find(e => e.id === eventId);
+    if (target && !this.isOwner(target)) {
+      this.error = 'Vous ne pouvez supprimer que vos evenements';
+      return;
+    }
     this.api.deleteEvent(eventId).subscribe({
       next: () => {
         this.success = 'Evenement supprime';
@@ -137,5 +153,26 @@ export class OrganizerDashboardComponent implements OnInit {
     const date = new Date(value);
     const tzOffset = date.getTimezoneOffset() * 60000;
     return new Date(date.getTime() - tzOffset).toISOString().slice(0, 16);
+  }
+
+  isOwner(event: EventItem | null | undefined): boolean {
+    if (!event || !this.auth.session) return false;
+    return event.organizerId === this.auth.session.userId;
+  }
+
+  private loadParticipantSnapshots(): void {
+    this.participantsByEvent = {};
+    this.events.forEach(event => {
+      if (!event.id) { return; }
+      this.api.getParticipants(event.id).subscribe({
+        next: (participants) => this.participantsByEvent[event.id!] = participants,
+        error: () => this.participantsByEvent[event.id!] = []
+      });
+    });
+  }
+
+  participantsFor(eventId: number | undefined): Registration[] {
+    if (!eventId) { return []; }
+    return this.participantsByEvent[eventId] || [];
   }
 }

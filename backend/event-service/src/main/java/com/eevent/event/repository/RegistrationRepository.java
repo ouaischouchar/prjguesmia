@@ -13,6 +13,8 @@ public interface RegistrationRepository extends JpaRepository<Registration, Long
 
     Optional<Registration> findByEventIdAndUserId(Long eventId, Long userId);
 
+    List<Registration> findByEventId(Long eventId);
+
     List<Registration> findByEventIdIn(List<Long> eventIds);
 
     void deleteByEventIdAndUserId(Long eventId, Long userId);

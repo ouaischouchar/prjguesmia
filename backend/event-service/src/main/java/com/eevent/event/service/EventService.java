@@ -1,11 +1,14 @@
 package com.eevent.event.service;
 
 import com.eevent.event.client.NotificationClient;
+import com.eevent.event.client.UserClient;
 import com.eevent.event.dto.DashboardStats;
 import com.eevent.event.dto.EventRequest;
 import com.eevent.event.dto.EventResponse;
+import com.eevent.event.dto.ParticipantResponse;
 import com.eevent.event.model.Event;
 import com.eevent.event.model.Registration;
+import com.eevent.event.model.RegistrationStatus;
 import com.eevent.event.repository.EventRepository;
 import com.eevent.event.repository.RegistrationRepository;
 import com.eevent.event.security.UserPrincipal;
@@ -25,17 +28,20 @@ public class EventService {
     private final EventRepository eventRepository;
     private final RegistrationRepository registrationRepository;
     private final NotificationClient notificationClient;
+    private final UserClient userClient;
 
     public EventService(EventRepository eventRepository,
                         RegistrationRepository registrationRepository,
-                        NotificationClient notificationClient) {
+                        NotificationClient notificationClient,
+                        UserClient userClient) {
         this.eventRepository = eventRepository;
         this.registrationRepository = registrationRepository;
         this.notificationClient = notificationClient;
+        this.userClient = userClient;
     }
 
-    public List<EventResponse> search(String keyword, String location, LocalDateTime dateFrom, LocalDateTime dateTo) {
-        List<Event> events = eventRepository.search(keyword, location, dateFrom, dateTo);
+    public List<EventResponse> search(String keyword) {
+        List<Event> events = eventRepository.search(keyword);
         return events.stream().map(this::toResponse).collect(Collectors.toList());
     }
 
@@ -94,10 +100,22 @@ public class EventService {
         registration.setEventId(eventId);
         registration.setUserId(currentUser.getUserId());
         registration.setRegisteredAt(LocalDateTime.now());
+        registration.setStatus(RegistrationStatus.PENDING);
         registrationRepository.save(registration);
-        notificationClient.sendNotification(currentUser.getUserId(),
+
+        // Notify participant
+        notificationClient.sendNotification(
+                currentUser.getUserId(),
                 "EVENT_REGISTRATION",
-                "Vous êtes inscrit à l'événement " + event.getTitle());
+                "Vous etes inscrit a l'evenement " + event.getTitle());
+
+        // Notify organizer about new participant
+        if (event.getOrganizerId() != null) {
+            notificationClient.sendNotification(
+                    event.getOrganizerId(),
+                    "NOUVEL_INSCRIT",
+                    "Un participant (" + currentUser.getUsername() + ") s'est inscrit a votre evenement " + event.getTitle());
+        }
     }
 
     @Transactional
@@ -111,7 +129,7 @@ public class EventService {
         Event event = eventRepository.findById(eventId).orElseThrow(() -> new IllegalArgumentException("Event not found"));
         notificationClient.sendNotification(currentUser.getUserId(),
                 "EVENT_CANCELLATION",
-                "Vous avez annulé votre inscription à " + event.getTitle());
+                "Vous avez annule votre inscription a " + event.getTitle());
     }
 
     public List<EventResponse> getOrganizerEvents() {
@@ -135,14 +153,46 @@ public class EventService {
         return new DashboardStats(totalEvents, totalParticipants, upcoming, past);
     }
 
-    public List<Registration> getParticipants(Long eventId) {
-        UserPrincipal currentUser = requireUser();
-        Event event = eventRepository.findById(eventId)
-                .orElseThrow(() -> new IllegalArgumentException("Event not found"));
-        if (!event.getOrganizerId().equals(currentUser.getUserId())) {
-            throw new SecurityException("Not allowed to view participants");
+    public List<ParticipantResponse> getParticipants(Long eventId) {
+        Event event = requireOwnedEvent(eventId);
+        return registrationRepository.findByEventId(event.getId())
+                .stream()
+                .map(this::toParticipantResponse)
+                .toList();
+    }
+
+    @Transactional
+    public void acceptParticipant(Long eventId, Long registrationId) {
+        Event event = requireOwnedEvent(eventId);
+        Registration registration = registrationRepository.findById(registrationId)
+                .orElseThrow(() -> new IllegalArgumentException("Registration not found"));
+        if (!registration.getEventId().equals(event.getId())) {
+            throw new IllegalArgumentException("Registration does not belong to this event");
         }
-        return registrationRepository.findByEventIdIn(List.of(eventId));
+        if (registration.getStatus() == RegistrationStatus.ACCEPTED) {
+            return;
+        }
+        registration.setStatus(RegistrationStatus.ACCEPTED);
+        registrationRepository.save(registration);
+        notificationClient.sendNotification(
+                registration.getUserId(),
+                "INSCRIPTION_VALIDEE",
+                "Votre inscription a ete acceptee pour l'evenement " + event.getTitle());
+    }
+
+    @Transactional
+    public void removeParticipant(Long eventId, Long registrationId) {
+        Event event = requireOwnedEvent(eventId);
+        Registration registration = registrationRepository.findById(registrationId)
+                .orElseThrow(() -> new IllegalArgumentException("Registration not found"));
+        if (!registration.getEventId().equals(event.getId())) {
+            throw new IllegalArgumentException("Registration does not belong to this event");
+        }
+        registrationRepository.delete(registration);
+        notificationClient.sendNotification(
+                registration.getUserId(),
+                "INSCRIPTION_SUPPRIMEE",
+                "Votre participation a l'evenement " + event.getTitle() + " a ete supprimee par l'organisateur");
     }
 
     private void applyRequest(Event event, EventRequest request) {
@@ -175,11 +225,36 @@ public class EventService {
         return response;
     }
 
+    private ParticipantResponse toParticipantResponse(Registration registration) {
+        ParticipantResponse response = new ParticipantResponse();
+        response.setId(registration.getId());
+        response.setEventId(registration.getEventId());
+        response.setUserId(registration.getUserId());
+        response.setRegisteredAt(registration.getRegisteredAt());
+        RegistrationStatus status = registration.getStatus() == null ? RegistrationStatus.PENDING : registration.getStatus();
+        response.setStatus(status);
+        userClient.getUser(registration.getUserId()).ifPresent(user -> {
+            response.setFullName(user.getFullName());
+            response.setEmail(user.getEmail());
+        });
+        return response;
+    }
+
     private UserPrincipal requireUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !(authentication.getPrincipal() instanceof UserPrincipal principal)) {
             throw new SecurityException("Authentication required");
         }
         return principal;
+    }
+
+    private Event requireOwnedEvent(Long eventId) {
+        UserPrincipal currentUser = requireUser();
+        Event event = eventRepository.findById(eventId)
+                .orElseThrow(() -> new IllegalArgumentException("Event not found"));
+        if (!event.getOrganizerId().equals(currentUser.getUserId())) {
+            throw new SecurityException("Not allowed to manage participants");
+        }
+        return event;
     }
 }

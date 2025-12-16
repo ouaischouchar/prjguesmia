@@ -100,11 +100,27 @@
           </div>
         </header>
         <p class="desc">{{ event.description }}</p>
-        <p class="muted">Participants : {{ event.currentParticipants || 0 }}{{ event.maxParticipants ? ' / ' + event.maxParticipants : '' }}</p>
+        <ng-container *ngIf="participantsFor(event.id) as participants">
+          <p class="muted">Participants : {{ event.currentParticipants || 0 }}{{ event.maxParticipants ? ' / ' + event.maxParticipants : '' }}</p>
+          <div class="participant-preview">
+            <p class="muted" *ngIf="!participants.length">Aucun participant inscrit</p>
+            <ul class="participant-list" *ngIf="participants.length">
+              <li *ngFor="let p of participants | slice:0:3">
+                <strong>{{ p.fullName || ('Participant #' + p.userId) }}</strong>
+                <span>{{ p.email || 'Email indisponible' }}</span>
+              </li>
+            </ul>
+            <p class="muted extra" *ngIf="participants.length > 3">
+              +{{ participants.length - 3 }} autres participants
+            </p>
+          </div>
+        </ng-container>
         <div class="actions">
-          <button class="ghost" (click)="edit(event)">Modifier</button>
           <button class="ghost" [routerLink]="['/events', event.id]">Voir</button>
-          <button (click)="delete(event.id)">Supprimer</button>
+          <ng-container *ngIf="isOwner(event)">
+            <button class="ghost" (click)="edit(event)">Modifier</button>
+            <button (click)="delete(event.id)">Supprimer</button>
+          </ng-container>
         </div>
       </article>
     </div>

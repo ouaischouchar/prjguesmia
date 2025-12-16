@@ -96,6 +96,7 @@ public class EventResponse {
         this.documentUrl = documentUrl;
     }
 
+
     public Long getOrganizerId() {
         return organizerId;
     }

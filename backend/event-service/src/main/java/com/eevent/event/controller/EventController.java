@@ -3,7 +3,7 @@ package com.eevent.event.controller;
 import com.eevent.event.dto.DashboardStats;
 import com.eevent.event.dto.EventRequest;
 import com.eevent.event.dto.EventResponse;
-import com.eevent.event.model.Registration;
+import com.eevent.event.dto.ParticipantResponse;
 import com.eevent.event.service.EventService;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -25,11 +25,8 @@ public class EventController {
 
     @GetMapping
     public ResponseEntity<List<EventResponse>> search(
-            @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) String location,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime dateFrom,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime dateTo) {
-        return ResponseEntity.ok(eventService.search(keyword, location, dateFrom, dateTo));
+            @RequestParam(required = false) String keyword) {
+        return ResponseEntity.ok(eventService.search(keyword));
     }
 
     @GetMapping("/{id}")
@@ -76,7 +73,19 @@ public class EventController {
     }
 
     @GetMapping("/{id}/participants")
-    public ResponseEntity<List<Registration>> participants(@PathVariable Long id) {
+    public ResponseEntity<List<ParticipantResponse>> participants(@PathVariable Long id) {
         return ResponseEntity.ok(eventService.getParticipants(id));
+    }
+
+    @PostMapping("/{eventId}/participants/{registrationId}/accept")
+    public ResponseEntity<Void> acceptParticipant(@PathVariable Long eventId, @PathVariable Long registrationId) {
+        eventService.acceptParticipant(eventId, registrationId);
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/{eventId}/participants/{registrationId}")
+    public ResponseEntity<Void> removeParticipant(@PathVariable Long eventId, @PathVariable Long registrationId) {
+        eventService.removeParticipant(eventId, registrationId);
+        return ResponseEntity.noContent().build();
     }
 }

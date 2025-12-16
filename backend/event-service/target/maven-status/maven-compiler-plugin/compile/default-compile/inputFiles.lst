@@ -5,13 +5,17 @@ C:\Users\ouais\event-management\backend\event-service\src\main\java\com\eevent\e
 C:\Users\ouais\event-management\backend\event-service\src\main\java\com\eevent\event\model\Registration.java
 C:\Users\ouais\event-management\backend\event-service\src\main\java\com\eevent\event\security\JwtAuthFilter.java
 C:\Users\ouais\event-management\backend\event-service\src\main\java\com\eevent\event\model\Event.java
+C:\Users\ouais\event-management\backend\event-service\src\main\java\com\eevent\event\model\RegistrationStatus.java
 C:\Users\ouais\event-management\backend\event-service\src\main\java\com\eevent\event\config\SecurityConfig.java
 C:\Users\ouais\event-management\backend\event-service\src\main\java\com\eevent\event\dto\NotificationRequest.java
+C:\Users\ouais\event-management\backend\event-service\src\main\java\com\eevent\event\client\UserClient.java
 C:\Users\ouais\event-management\backend\event-service\src\main\java\com\eevent\event\dto\DashboardStats.java
 C:\Users\ouais\event-management\backend\event-service\src\main\java\com\eevent\event\dto\EventResponse.java
+C:\Users\ouais\event-management\backend\event-service\src\main\java\com\eevent\event\dto\ParticipantResponse.java
 C:\Users\ouais\event-management\backend\event-service\src\main\java\com\eevent\event\repository\RegistrationRepository.java
 C:\Users\ouais\event-management\backend\event-service\src\main\java\com\eevent\event\service\EventService.java
 C:\Users\ouais\event-management\backend\event-service\src\main\java\com\eevent\event\repository\EventRepository.java
 C:\Users\ouais\event-management\backend\event-service\src\main\java\com\eevent\event\security\UserPrincipal.java
 C:\Users\ouais\event-management\backend\event-service\src\main\java\com\eevent\event\client\NotificationClient.java
 C:\Users\ouais\event-management\backend\event-service\src\main\java\com\eevent\event\config\ClientConfig.java
+C:\Users\ouais\event-management\backend\event-service\src\main\java\com\eevent\event\dto\UserSummary.java

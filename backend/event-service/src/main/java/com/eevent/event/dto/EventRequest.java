@@ -91,4 +91,5 @@ public class EventRequest {
     public void setDocumentUrl(String documentUrl) {
         this.documentUrl = documentUrl;
     }
+
 }

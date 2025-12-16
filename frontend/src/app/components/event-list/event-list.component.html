@@ -2,8 +2,8 @@
   <header class="hero">
     <div>
       <p class="kicker">Catalogue</p>
-      <h1>Découvrir les événements</h1>
-      <p class="subtitle">Filtrez par mots-clés, lieu ou dates et inscrivez-vous en un clic.</p>
+      <h1>Decouvrir les evenements</h1>
+      <p class="subtitle">Filtrez par mots-cles, lieu ou dates et inscrivez-vous en un clic.</p>
     </div>
     <div class="actions">
       <button class="ghost" routerLink="/notifications" *ngIf="auth.isAuthenticated()">Mes notifications</button>
@@ -12,43 +12,35 @@
   </header>
 
   <section class="filters">
-    <form (ngSubmit)="loadEvents()">
+    <form [formGroup]="filters" (ngSubmit)="loadEvents()">
       <label>
-        Mot-clé
-        <input type="text" placeholder="Titre, description..." [value]="filters.value.keyword" (input)="filters.controls.keyword.setValue($any($event.target).value)">
-      </label>
-      <label>
-        Lieu
-        <input type="text" placeholder="Ville, salle..." [value]="filters.value.location" (input)="filters.controls.location.setValue($any($event.target).value)">
-      </label>
-      <label>
-        À partir de
-        <input type="datetime-local" [value]="filters.value.dateFrom" (input)="filters.controls.dateFrom.setValue($any($event.target).value)">
-      </label>
-      <label>
-        Jusqu'au
-        <input type="datetime-local" [value]="filters.value.dateTo" (input)="filters.controls.dateTo.setValue($any($event.target).value)">
+        Mot-cle (titre, description ou lieu)
+        <input type="text" placeholder="Titre, description ou lieu..." formControlName="keyword">
       </label>
       <div class="filter-actions">
         <button type="submit">Rechercher</button>
-        <button type="button" class="ghost" (click)="resetFilters()">Réinitialiser</button>
+        <button type="button" class="ghost" (click)="resetFilters()">Reinitialiser</button>
       </div>
     </form>
   </section>
 
   <section class="alerts">
-    <div class="info" *ngIf="loading">Chargement des événements...</div>
+    <div class="info" *ngIf="loading">Chargement des evenements...</div>
     <div class="success" *ngIf="message">{{ message }}</div>
     <div class="error" *ngIf="error">{{ error }}</div>
   </section>
 
   <section class="grid" *ngIf="!loading">
     <article class="card" *ngFor="let event of events">
+      <div class="card-cover" [ngClass]="{ placeholder: !event.imageUrl }">
+        <img *ngIf="event.imageUrl" [src]="event.imageUrl" [alt]="event.title">
+        <span *ngIf="!event.imageUrl">Pas d'image</span>
+      </div>
       <div class="card-header">
         <div>
-          <p class="badge">{{ event.type || 'Événement' }}</p>
+          <p class="badge">{{ event.type || 'Evenement' }}</p>
           <h3>{{ event.title }}</h3>
-          <p class="muted">{{ event.location || 'Lieu à venir' }}</p>
+          <p class="muted">{{ event.location || 'Lieu a venir' }}</p>
         </div>
         <span class="date" *ngIf="event.startDate">{{ event.startDate | date:'dd MMM, HH:mm' }}</span>
       </div>
@@ -58,12 +50,12 @@
         <span *ngIf="event.endDate"><strong>Fin :</strong> {{ event.endDate | date:'dd MMM, HH:mm' }}</span>
       </div>
       <div class="buttons">
-        <button class="ghost" [routerLink]="['/events', event.id]">Détails</button>
+        <button class="ghost" [routerLink]="['/events', event.id]">Details</button>
         <ng-container *ngIf="!isOrganizer()">
           <button (click)="register(event.id)">S'inscrire</button>
           <button class="ghost" (click)="cancel(event.id)">Annuler</button>
         </ng-container>
-        <button *ngIf="isOrganizer()" routerLink="/dashboard">Gérer</button>
+        <button *ngIf="isOrganizer()" routerLink="/dashboard">Gerer</button>
       </div>
     </article>
   </section>

@@ -32,11 +32,16 @@ export interface DashboardStats {
   pastEvents: number;
 }
 
+export type RegistrationStatus = 'PENDING' | 'ACCEPTED';
+
 export interface Registration {
   id: number;
   eventId: number;
   userId: number;
   registeredAt: string;
+  status: RegistrationStatus;
+  fullName?: string;
+  email?: string;
 }
 
 export interface NotificationItem {
